@@ -119,6 +119,10 @@ class SiteController extends Controller
 
         $post = Yii::$app->request->post();
 
+        if (!isset($post['restaurant_id']) || !is_string($post['restaurant_id']) || !preg_match('/^[A-Za-z0-9_]{1,64}$/', $post['restaurant_id'])) {
+            throw new \yii\web\BadRequestHttpException('Invalid restaurant ID.');
+        }
+
         try {
 
             $srcDir = dirname(Yii::getAlias('@root')) . '/template';
@@ -192,9 +196,9 @@ class SiteController extends Controller
 
             if ($file !== FALSE) {
 
-                $file = str_replace('<generatedRestaurantName>', $post['restaurant_name'], $file);
-                $file = str_replace('<generatedAlamat>', $post['alamat'], $file);
-                $file = str_replace('<generatedPhone>', $post['phone'], $file);
+                $file = str_replace("'<generatedRestaurantName>'", $db->quoteValue((string) $post['restaurant_name']), $file);
+                $file = str_replace("'<generatedAlamat>'", $db->quoteValue((string) $post['alamat']), $file);
+                $file = str_replace("'<generatedPhone>'", $db->quoteValue((string) $post['phone']), $file);
 
                 $db->createCommand($file)->execute();
             }
